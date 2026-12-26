@@ -1,35 +1,17 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 
-// https://vitejs.dev/config/
 export default defineConfig({
   base: '/xrd-analyzer/',
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/plotly.js')) {
-            return 'plotly';
-          }
-          if (id.includes('node_modules')) {
-            return 'vendor';
-          }
-        },
-      },
-    },
-  },
-  plugins: [
-    react(),
-    visualizer({ open: true }),
-  ],
-  optimizeDeps: {
-    exclude: ['lucide-react'],
-  },
+  // `ANALYZE=1 npm run build` writes stats.html
+  plugins: [react(), ...(process.env.ANALYZE ? [visualizer()] : [])],
+  build: { chunkSizeWarningLimit: 1300 },
+  worker: { format: 'es' },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
+    coverage: { include: ['src/core/**/*.ts', 'src/app/**/*.ts'] },
   },
 });
