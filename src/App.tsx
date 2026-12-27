@@ -1,10 +1,11 @@
+import { Loader2 } from 'lucide-react';
 import React, { useState, useCallback } from 'react';
 import { Card } from "./components/ui/card";
+import { Button } from "./components/ui/button";
 import { AnalysisResultsCard } from "./components/AnalysisResultsCard";
 
 import { Checkbox } from "./components/ui/checkbox";
 
-import Navbar from './components/Navbar';
 import { DataInput } from './components/DataInput';
 import { XRDChartPlotly } from "./components/XRDChartPlotly";
 import { ProcessingControls } from './components/ProcessingControls';
@@ -15,7 +16,11 @@ import About from './components/About';
 import { XRDData, ProcessedData, DataSet, ProcessingParams } from './types';
 import { subtractBackground, smoothData, findPeaks } from './utils/dataProcessing';
 import { matchPeaks, PeakMatch } from './utils/peakMatching';
-import { HashRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, NavLink, Routes, Route } from 'react-router-dom';
+import { SiteHeader } from './brand/SiteHeader';
+import { StippleBackground } from './brand/StippleBackground';
+import { useTheme } from './brand/useTheme';
+import { colorName, resolveColor } from './chartTheme';
 
 
 const defaultProcessingParams: ProcessingParams = {
@@ -40,24 +45,8 @@ const defaultProcessingParams: ProcessingParams = {
   },
 };
 
-// Paul Tol's bright color-blind safe palette
-const tolBrightPalette = [
-  '#4477AA', // blue
-  '#EE6677', // red
-  '#228833', // green
-  '#CCBB44', // yellow
-  '#66CCEE', // cyan
-  '#AA3377', // purple
-  '#BBBBBB', // grey
-];
-
-const generateColor = (index: number) => {
-  return tolBrightPalette[index % tolBrightPalette.length];
-};
-
-import { Loader2 } from 'lucide-react';
-
 function App() {
+  const { theme, toggleTheme } = useTheme();
   const [datasets, setDatasets] = useState<DataSet[]>([]);
   const [dataInputCollapsed, setDataInputCollapsed] = useState(false);
   const [processingParams, setProcessingParams] = useState<ProcessingParams>(defaultProcessingParams);
@@ -81,7 +70,7 @@ function App() {
           id: `${type}-${Date.now()}`,
           name,
           type,
-          color: generateColor(prev.length),
+          color: colorName(prev.length),
           data: processedData,
           peaks: detectedPeaks,
           visible: true,
@@ -152,148 +141,133 @@ function App() {
     // eslint-disable-next-line
   }, [processingParams]);
 
+  // Compute matches whenever visible datasets change
+  React.useEffect(() => {
+    const visible = datasets.filter(d => d.visible);
+    setPeakMatches(matchPeaks(visible.filter(d => d.type === 'sample'), visible.filter(d => d.type === 'reference')));
+  }, [datasets]);
+
+  const visible = datasets.filter(d => d.visible);
+
   return (
     <NotificationProvider>
       <GlobalNotification />
       <HashRouter>
-      <div className="bg-background min-h-screen">
-        <Navbar />
-        <Routes>
-          <Route path="/" element={
-            <div className="max-w-[1400px] mx-auto my-8 p-4 md:p-8">
-              {/* Home/Main content starts here */}
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="md:col-span-2">
-              <div className="flex items-center mb-2">
-                <h2 className="text-2xl font-bold mr-4">Data Input</h2>
-                <button
-                  className="ml-auto px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm"
-                  onClick={() => setDataInputCollapsed(c => !c)}
-                >
-                  {dataInputCollapsed ? 'Show Data Input' : 'Hide Data Input'}
-                </button>
-              </div>
-              {!dataInputCollapsed && (
-                <Card className="mb-6 p-4">
-                  <DataInput
-                    onDataLoaded={handleDataLoaded}
-                    hasSample={datasets.some(ds => ds.type === 'sample')}
-                    hasReference={datasets.some(ds => ds.type === 'reference')}
-                    onAddSample={() => setDataInputCollapsed(false)}
-                    onAddReference={() => setDataInputCollapsed(false)}
-                  />
-                </Card>
-              )}
-
-              {datasets.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold mb-2">Loaded Patterns</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {datasets.map(dataset => (
-                      <div key={dataset.id} className="flex items-center justify-between p-2 rounded border bg-card">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block w-4 h-4 rounded-full mr-2" style={{ background: dataset.color }} />
-                          <span className="font-medium text-sm">{dataset.name}</span>
-                        </div>
-                        <label className="flex items-center gap-1 cursor-pointer select-none">
-                          <Checkbox checked={dataset.visible} onCheckedChange={() => setDatasets(prev => prev.map(d => d.id === dataset.id ? { ...d, visible: !d.visible } : d))} />
-                          <span className="text-xs">Show</span>
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {(() => {
-                const visibleSamples = datasets.filter(d => d.visible && d.type === 'sample');
-                const visibleReferences = datasets.filter(d => d.visible && d.type === 'reference');
-                // Compute matches whenever visible datasets change
-                React.useEffect(() => {
-                  setPeakMatches(matchPeaks(visibleSamples, visibleReferences));
-                  // eslint-disable-next-line
-                }, [datasets]);
-                return datasets.filter(d => d.visible).length > 0 ? (
-                  <div className="mb-6 relative">
-                    <h3 className="text-lg font-semibold mb-2">XRD Pattern</h3>
-                    <div className="md:col-span-2 col-span-1 relative">
-                      <XRDChartPlotly datasets={datasets.filter(d => d.visible)} peakMatches={peakMatches} params={processingParams} />
-                      {loading && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-white/60 z-20">
-                          <Loader2 className="animate-spin w-16 h-16 text-primary" />
-                        </div>
+        <StippleBackground theme={theme} />
+        <div className="relative mx-auto max-w-[1560px] px-4 py-4 sm:py-12">
+          <SiteHeader
+            tool="xrd"
+            description="Plot X-ray diffraction data, find its peaks, compare it with a reference pattern, and refine a structure. Your files stay on your computer."
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+          <nav className="glass mb-6 flex px-2" aria-label="Pages">
+            <NavLink to="/" end className="site-tab">Analyzer</NavLink>
+            <NavLink to="/about" className="site-tab">Guide</NavLink>
+          </nav>
+          <Routes>
+            <Route path="/" element={
+              <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[304px_minmax(0,1fr)]">
+                <div className="grid min-w-0 gap-6 lg:order-last">
+                  <Card className="p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="label">Data</h2>
+                      {datasets.length > 0 && (
+                        <Button variant={dataInputCollapsed ? 'default' : 'outline'} onClick={() => setDataInputCollapsed(c => !c)}>
+                          {dataInputCollapsed ? 'Open another pattern' : 'Hide'}
+                        </Button>
                       )}
                     </div>
-                    <div className="flex justify-end mt-2">
-                      <button
-                        className="px-4 py-2 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium shadow"
-                        onClick={() => import('./utils/exportCSV').then(mod => mod.exportDatasetsToCSV(datasets.filter(d => d.visible)))}
-                      >
-                        Export CSV
-                      </button>
-                    </div>
-                    {/* Peak match summary table */}
-                    {peakMatches.length > 0 && (
-                      <div className="mt-4">
-                        <h4 className="text-md font-semibold mb-2">Phase Match Summary</h4>
-                        <div className="overflow-x-auto">
-                          <table className="min-w-full text-xs border bg-background">
-                            <thead>
-                              <tr>
-                                <th className="px-2 py-1 border">Sample</th>
-                                <th className="px-2 py-1 border">Reference</th>
-                                <th className="px-2 py-1 border">Sample Peak (°2θ)</th>
-                                <th className="px-2 py-1 border">Reference Peak (°2θ)</th>
-                                <th className="px-2 py-1 border">Δ (°2θ)</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {peakMatches.map((m, i) => (
-                                <tr key={i}>
-                                  <td className="px-2 py-1 border">{m.sampleDataset}</td>
-                                  <td className="px-2 py-1 border">{m.referenceDataset}</td>
-                                  <td className="px-2 py-1 border">{m.samplePeak.angle.toFixed(2)}</td>
-                                  <td className="px-2 py-1 border">{m.referencePeak.angle.toFixed(2)}</td>
-                                  <td className="px-2 py-1 border">{m.delta.toFixed(3)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
+                    {!dataInputCollapsed && (
+                      <div className="mt-5">
+                        <DataInput
+                          onDataLoaded={handleDataLoaded}
+                          hasSample={datasets.some(ds => ds.type === 'sample')}
+                          hasReference={datasets.some(ds => ds.type === 'reference')}
+                          onAddSample={() => setDataInputCollapsed(false)}
+                          onAddReference={() => setDataInputCollapsed(false)}
+                        />
                       </div>
                     )}
-                  </div>
-                ) : null;
-              })()}
+                    {datasets.length > 0 && (
+                      <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+                        {datasets.map(dataset => (
+                          <li key={dataset.id}>
+                            <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[15px]">
+                              <Checkbox checked={dataset.visible} onCheckedChange={() => setDatasets(prev => prev.map(d => d.id === dataset.id ? { ...d, visible: !d.visible } : d))} />
+                              <span className="h-[3px] w-4 rounded-full" style={{ background: resolveColor(dataset.color, theme) }} />
+                              {dataset.name}
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Card>
 
-              {datasets.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Analysis Results</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {datasets.map(dataset => (
-                      <AnalysisResultsCard key={dataset.id} dataset={dataset} />
-                    ))}
-                  </div>
+                  {visible.length > 0 && (
+                    <Card className="p-6">
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="label">Pattern</h2>
+                        <Button variant="outline" onClick={() => import('./utils/exportCSV').then(mod => mod.exportDatasetsToCSV(visible))}>
+                          Save CSV
+                        </Button>
+                      </div>
+                      <div className="relative">
+                        <XRDChartPlotly datasets={visible} peakMatches={peakMatches} params={processingParams} theme={theme} />
+                        {loading && (
+                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-card/60">
+                            <Loader2 className="h-8 w-8 animate-spin" aria-label="Working" />
+                          </div>
+                        )}
+                      </div>
+                      {peakMatches.length > 0 && (
+                        <div className="mt-6">
+                          <h2 className="label">Peaks that match the reference</h2>
+                          <div className="mt-2 overflow-x-auto">
+                            <table className="w-full whitespace-nowrap text-[15px] tabular-nums">
+                              <thead>
+                                <tr className="text-sm text-muted-foreground">
+                                  {['Sample', 'Reference', 'Sample peak (°2θ)', 'Reference peak (°2θ)', 'Difference (°2θ)'].map(name => <th key={name} className="border-b py-2 pr-4 text-left font-normal">{name}</th>)}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {peakMatches.map((m, i) => (
+                                  <tr key={i}>
+                                    {[m.sampleDataset, m.referenceDataset, m.samplePeak.angle.toFixed(2), m.referencePeak.angle.toFixed(2), m.delta.toFixed(3)].map((value, j) => <td key={j} className="border-b py-2 pr-4">{value}</td>)}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  )}
+
+                  {datasets.length > 0 && (
+                    <Card className="px-6 pb-2 pt-6">
+                      <h2 className="label">Peaks found</h2>
+                      {datasets.map(dataset => (
+                        <AnalysisResultsCard key={dataset.id} dataset={dataset} />
+                      ))}
+                    </Card>
+                  )}
                 </div>
-              )}
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold mb-2">Processing Controls</h3>
-              <Card className="p-4 mb-4">
-                <ProcessingControls params={processingParams} onParamsChange={handleParamsChange} />
-              </Card>
-              <RietveldControls 
-                params={processingParams} 
-                onParamsChange={handleParamsChange} 
-                onRunRefinement={runRefinement} 
-              />
-            </div>
-          </div>
-        </div>}
-          />
-          <Route path="/about" element={<About />} />
-        </Routes>
-      </div>
+                <aside className="grid min-w-0 gap-6" aria-label="Settings">
+                  <Card className="p-6">
+                    <ProcessingControls params={processingParams} onParamsChange={handleParamsChange} />
+                  </Card>
+                  <RietveldControls
+                    params={processingParams}
+                    onParamsChange={handleParamsChange}
+                    onRunRefinement={runRefinement}
+                  />
+                </aside>
+              </main>
+            } />
+            <Route path="/about" element={<About />} />
+          </Routes>
+        </div>
       </HashRouter>
     </NotificationProvider>
   );

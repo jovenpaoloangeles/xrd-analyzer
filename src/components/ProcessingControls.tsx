@@ -1,6 +1,6 @@
 import React from 'react';
 import { ProcessingParams } from '../types';
-import { HelpCircle } from 'lucide-react';
+import { ChevronDown, HelpCircle } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/tooltip";
 
 interface ProcessingControlsProps {
@@ -25,29 +25,29 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
 
   return (
     <TooltipProvider>
-      <div className="space-y-6 p-4 bg-white rounded-md shadow-sm max-w-full sm:max-w-lg mx-auto">
       <div>
-        <h3 className="text-lg font-medium text-gray-900">Processing Parameters</h3>
+      <div>
+        <h2 className="label">Processing</h2>
         <div className="mt-4 space-y-4">
           <div>
             <div className="mt-2 space-y-2">
-              <label className="flex items-center font-medium text-gray-700 text-sm">
+              <label className="flex min-h-8 cursor-pointer items-center text-[15px]">
                 <input
                   type="checkbox"
                   checked={params.smoothing.enabled}
                   onChange={(e) => handleChange('smoothing', 'enabled', e.target.checked)}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 mr-2"
+                  className="tick mr-2.5"
                 />
                 Smoothing
               </label>
               {params.smoothing.enabled && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-gray-600 flex items-center gap-1">
-  Window Size
+                    <label className="flex items-center gap-1 text-sm">
+  Window size
   <Tooltip>
     <TooltipTrigger asChild>
-      <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+      <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
@@ -58,15 +58,15 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                       type="number"
                       value={params.smoothing.windowSize}
                       onChange={(e) => handleChange('smoothing', 'windowSize', parseInt(e.target.value))}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      className="field"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-gray-600 flex items-center gap-1">
-  Polynomial Order
+                    <label className="flex items-center gap-1 text-sm">
+  Polynomial order
   <Tooltip>
     <TooltipTrigger asChild>
-      <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+      <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
@@ -77,7 +77,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                       type="number"
                       value={params.smoothing.polynomialOrder}
                       onChange={(e) => handleChange('smoothing', 'polynomialOrder', parseInt(e.target.value))}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      className="field"
                     />
                   </div>
                 </div>
@@ -87,34 +87,34 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
 
           <div>
             <div className="mt-2 space-y-2">
-              <label className="flex items-center font-medium text-gray-700 text-sm">
+              <label className="flex min-h-8 cursor-pointer items-center text-[15px]">
                 <input
                   type="checkbox"
                   checked={params.background.enabled}
                   onChange={(e) => handleChange('background', 'enabled', e.target.checked)}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 mr-2"
+                  className="tick mr-2.5"
                 />
-                Background Subtraction
+                Subtract the background
               </label>
               {params.background.enabled && (
                 <>
                   <select
                     value={params.background.method}
                     onChange={(e) => handleChange('background', 'method', e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    className="field"
                   >
-                    <option value="sliding">Sliding Window</option>
-                    <option value="spline">Spline Fitting</option>
-                    <option value="rollingBall">Rolling Ball</option>
+                    <option value="sliding">Sliding window</option>
+                    <option value="spline">Spline fitting</option>
+                    <option value="rollingBall">Rolling ball</option>
                   </select>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm text-gray-600 flex items-center gap-1">
-  Window Size
+                      <label className="flex items-center gap-1 text-sm">
+  Window size
   <Tooltip>
     <TooltipTrigger asChild>
-      <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+      <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
@@ -125,16 +125,16 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                         type="number"
                         value={params.background.windowSize}
                         onChange={(e) => handleChange('background', 'windowSize', parseInt(e.target.value))}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        className="field"
                       />
                     </div>
                     {params.background.method === 'rollingBall' && (
                       <div>
-                        <label className="block text-sm text-gray-600 flex items-center gap-1">
+                        <label className="flex items-center gap-1 text-sm">
   Iterations
   <Tooltip>
     <TooltipTrigger asChild>
-      <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+      <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
@@ -145,7 +145,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                           type="number"
                           value={params.background.iterations}
                           onChange={(e) => handleChange('background', 'iterations', parseInt(e.target.value))}
-                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          className="field"
                         />
                       </div>
                     )}
@@ -156,15 +156,15 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
           </div>
 
           <div>
-            <h4 className="text-sm font-medium text-gray-700">Pattern Comparison</h4>
+            <h3 className="text-[15px] font-medium">Comparing patterns</h3>
             <div className="mt-2 space-y-2">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-gray-600 flex items-center gap-1">
+                  <label className="flex items-center gap-1 text-sm">
                     Mode
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+                        <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
                           <HelpCircle size={16} />
                         </span>
                       </TooltipTrigger>
@@ -174,7 +174,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                   <select
                     value={params.comparison.mode}
                     onChange={(e) => handleChange('comparison', 'mode', e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    className="field"
                   >
                     <option value="overlay">Overlay</option>
                     <option value="waterfall">Waterfall</option>
@@ -182,11 +182,11 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                 </div>
                 {params.comparison.mode === 'waterfall' && (
                   <div>
-                    <label className="block text-sm text-gray-600 flex items-center gap-1">
+                    <label className="flex items-center gap-1 text-sm">
                       Y-Offset
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+                          <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
                             <HelpCircle size={16} />
                           </span>
                         </TooltipTrigger>
@@ -197,7 +197,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                       type="number"
                       value={params.comparison.offset}
                       onChange={(e) => handleChange('comparison', 'offset', parseInt(e.target.value))}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      className="field"
                     />
                   </div>
                 )}
@@ -206,90 +206,93 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
           </div>
 
           <div>
-            <h4 className="text-sm font-medium text-gray-700">Peak Analysis</h4>
+            <h3 className="text-[15px] font-medium">Finding peaks</h3>
             <div className="mt-2 flex flex-col gap-2">
               <div>
                 <div>
-                  <div className="flex items-center pl-1">
-  <input
+                  <div className="flex min-h-8 items-center gap-1 text-[15px]">
+  <label className="flex cursor-pointer items-center gap-2.5">
+    <input
     type="checkbox"
     checked={params.peaks.useMinHeight}
     onChange={(e) => handleChange('peaks', 'useMinHeight', e.target.checked)}
-    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+    className="tick"
   />
-  <span className="ml-2 text-sm text-gray-600 flex items-center gap-1">Use Min. Height (%)
+    Minimum height (%)
+  </label>
     <Tooltip>
       <TooltipTrigger asChild>
-        <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+        <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
           <HelpCircle size={16} />
         </span>
       </TooltipTrigger>
       <TooltipContent>Only peaks above this relative height (percent of max intensity) are detected.</TooltipContent>
     </Tooltip>
-  </span>
 </div>
                   {params.peaks.useMinHeight && (
                     <input
                       type="number"
                       value={params.peaks.minHeight * 100}
                       onChange={(e) => handleChange('peaks', 'minHeight', parseFloat(e.target.value) / 100)}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      className="field"
                     />
                   )}
                 </div>
                 <div>
-                  <div className="flex items-center pl-1">
-  <input
+                  <div className="flex min-h-8 items-center gap-1 text-[15px]">
+  <label className="flex cursor-pointer items-center gap-2.5">
+    <input
     type="checkbox"
     checked={params.peaks.useMinDistance}
     onChange={(e) => handleChange('peaks', 'useMinDistance', e.target.checked)}
-    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+    className="tick"
   />
-  <span className="ml-2 text-sm text-gray-600 flex items-center gap-1">Use Min. Distance (°)
+    Minimum distance (°)
+  </label>
     <Tooltip>
       <TooltipTrigger asChild>
-        <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+        <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
           <HelpCircle size={16} />
         </span>
       </TooltipTrigger>
       <TooltipContent>Minimum angular distance between detected peaks.</TooltipContent>
     </Tooltip>
-  </span>
 </div>
                   {params.peaks.useMinDistance && (
                     <input
                       type="number"
                       value={params.peaks.minDistance}
                       onChange={(e) => handleChange('peaks', 'minDistance', parseFloat(e.target.value))}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      className="field"
                     />
                   )}
                 </div>
                 <div>
-                  <div className="flex items-center pl-1">
-  <input
+                  <div className="flex min-h-8 items-center gap-1 text-[15px]">
+  <label className="flex cursor-pointer items-center gap-2.5">
+    <input
     type="checkbox"
     checked={params.peaks.useMinProminence}
     onChange={(e) => handleChange('peaks', 'useMinProminence', e.target.checked)}
-    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+    className="tick"
   />
-  <span className="ml-2 text-sm text-gray-600 flex items-center gap-1">Use Min. Prominence
+    Minimum prominence
+  </label>
     <Tooltip>
       <TooltipTrigger asChild>
-        <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+        <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
           <HelpCircle size={16} />
         </span>
       </TooltipTrigger>
       <TooltipContent>Only peaks with a prominence above this value are detected.</TooltipContent>
     </Tooltip>
-  </span>
 </div>
                   {params.peaks.useMinProminence && (
                     <input
                       type="number"
                       value={params.peaks.minProminence}
                       onChange={(e) => handleChange('peaks', 'minProminence', parseFloat(e.target.value))}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                      className="field"
                     />
                   )}
                 </div>
@@ -300,21 +303,21 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
           <div className="mt-6">
             <button
               type="button"
-              className="w-full flex justify-between items-center px-4 py-2 bg-gray-100 rounded text-gray-700 font-medium border border-gray-200 hover:bg-gray-200 transition"
+              className="flex min-h-9 w-full items-center justify-between rounded-md border border-input/60 bg-card px-3.5 text-sm font-medium [text-shadow:none] hover:bg-accent"
               onClick={() => setShowAdvanced(a => !a)}
               aria-expanded={showAdvanced}
             >
-              Advanced Settings
-              <span className="ml-2">{showAdvanced ? '▲' : '▼'}</span>
+              Instrument
+              <ChevronDown size={16} className={showAdvanced ? 'rotate-180' : undefined} aria-hidden="true" />
             </button>
             {showAdvanced && (
-              <div className="mt-4 space-y-4 bg-gray-50 rounded p-4 border border-gray-200">
+              <div className="mt-4 space-y-4">
                 <div>
-                  <label className="block text-sm text-gray-600 flex items-center gap-1">
-  Instrument Broadening (°)
+                  <label className="flex items-center gap-1 text-sm">
+  Instrument broadening (°)
   <Tooltip>
     <TooltipTrigger asChild>
-      <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+      <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
@@ -325,15 +328,15 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                     type="number"
                     value={params.peaks.instrumentBroadening}
                     onChange={(e) => handleChange('peaks', 'instrumentBroadening', parseFloat(e.target.value))}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    className="field"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-600 flex items-center gap-1">
+                  <label className="flex items-center gap-1 text-sm">
   Wavelength (Å)
   <Tooltip>
     <TooltipTrigger asChild>
-      <span tabIndex={0} className="ml-1 cursor-pointer text-gray-400 hover:text-gray-600">
+      <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
@@ -344,7 +347,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                     type="number"
                     value={params.peaks.wavelength}
                     onChange={(e) => handleChange('peaks', 'wavelength', parseFloat(e.target.value))}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                    className="field"
                   />
                 </div>
               </div>

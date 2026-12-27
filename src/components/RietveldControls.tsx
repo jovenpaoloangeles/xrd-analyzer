@@ -33,22 +33,23 @@ export const RietveldControls: React.FC<RietveldControlsProps> = ({
   };
 
   return (
-    <Card className="p-4 space-y-4">
-      <h3 className="text-lg font-semibold">Rietveld Refinement</h3>
+    <Card className="space-y-4 p-6">
+      <h2 className="label">Rietveld refinement</h2>
       
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Upload CIF File</label>
+        <label htmlFor="cif-file" className="block text-sm">Crystal structure, as a CIF file</label>
         <input
+          id="cif-file"
           type="file"
           accept=".cif"
           onChange={handleFileChange}
-          className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+          className="block w-full text-sm text-muted-foreground file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-3.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/90"
         />
       </div>
 
       {params.rietveld.structure && (
         <div className="space-y-2">
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Lattice: a={params.rietveld.structure.a.toFixed(3)}, b={params.rietveld.structure.b.toFixed(3)}, c={params.rietveld.structure.c.toFixed(3)}
           </p>
           <div className="flex items-center gap-2">
@@ -60,7 +61,7 @@ export const RietveldControls: React.FC<RietveldControlsProps> = ({
                 rietveld: { ...params.rietveld, enabled: !!checked }
               })} 
             />
-            <label htmlFor="refine-enabled" className="text-sm">Enable Overlay</label>
+            <label htmlFor="refine-enabled" className="text-sm">Show it on the chart</label>
           </div>
           
           <Button 
@@ -68,12 +69,12 @@ export const RietveldControls: React.FC<RietveldControlsProps> = ({
             onClick={onRunRefinement}
             disabled={!params.rietveld.cifContent}
           >
-            Run Refinement
+            Run the refinement
           </Button>
           
           {params.rietveld.rwp !== undefined && (
-            <p className="text-sm font-medium text-green-600">
-              Goodness of Fit (Rwp): {(params.rietveld.rwp * 100).toFixed(2)}%
+            <p className="text-sm font-medium">
+              Misfit (Rwp): {(params.rietveld.rwp * 100).toFixed(2)}%
             </p>
           )}
         </div>

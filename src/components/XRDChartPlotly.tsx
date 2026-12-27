@@ -2,6 +2,8 @@ import React from 'react';
 import Plot from 'react-plotly.js';
 import { DataSet, ProcessingParams } from '../types';
 
+import type { Theme } from '../brand/useTheme';
+import { CHART, resolveColor } from '../chartTheme';
 import { PeakMatch } from '../utils/peakMatching';
 import { calculateWaterfallOffset } from '../utils/dataProcessing';
 
@@ -9,10 +11,11 @@ interface XRDChartPlotlyProps {
   datasets: DataSet[];
   peakMatches?: PeakMatch[];
   params: ProcessingParams;
+  theme: Theme;
 }
 
-export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMatches, params }) => {
-  // Using dataset colors assigned in App.tsx (Paul Tol's color-blind safe palette)
+export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMatches, params, theme }) => {
+  const chart = CHART[theme];
   // Prepare traces for each dataset
   // Use generic object typing for Plotly traces to avoid type errors
   // Create traces array for all datasets and their peaks
@@ -24,7 +27,7 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
   // Process each dataset and immediately add its peaks
   datasets.forEach((dataset, index) => {
     // Use the dataset's original color
-    const color = dataset.color;
+    const color = resolveColor(dataset.color, theme);
     if (!dataset.visible) return;
     
     // Calculate vertical offset for waterfall mode
@@ -44,7 +47,7 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
       mode: 'lines',
       name: dataset.name,
       legendgroup: groupName,
-      line: { color, width: 1 },
+      line: { color, width: 1.5 },
     } as any);
     
     // Immediately add peaks trace if available (to keep them adjacent in the legend)
@@ -87,8 +90,8 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
         y: calc,
         type: 'scatter',
         mode: 'lines',
-        name: 'Calculated (Rietveld)',
-        line: { color: 'black', width: 1.5, dash: 'solid' },
+        name: 'Calculated',
+        line: { color: theme === 'dark' ? '#d4a445' : '#b8862b', width: 2, dash: 'solid' },
       } as any);
 
       // 2. Difference Plot
@@ -97,8 +100,8 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
         y: shiftedDiff,
         type: 'scatter',
         mode: 'lines',
-        name: 'Difference (Obs - Calc)',
-        line: { color: 'gray', width: 1 },
+        name: 'Measured minus calculated',
+        line: { color: chart.muted, width: 1 },
       } as any);
 
       // 3. Difference zero-line
@@ -109,7 +112,7 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
         mode: 'lines',
         name: 'Diff Baseline',
         showlegend: false,
-        line: { color: 'lightgray', width: 1, dash: 'dash' },
+        line: { color: chart.grid, width: 1, dash: 'dash' },
       } as any);
     }
   }
@@ -129,9 +132,9 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
       }),
       mode: 'markers',
       type: 'scatter',
-      name: 'Matched Peaks',
+      name: 'Matched peaks',
       marker: {
-        color: 'red',
+        color: chart.match,
         size: 8,
         symbol: 'star',
         line: { color: 'black', width: 0 },
@@ -141,32 +144,22 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
     } as any);
   }
 
+  const axis = { gridcolor: chart.grid, linecolor: chart.muted, zeroline: false, tickfont: { color: chart.muted } };
   const layout = {
-    title: 'XRD Pattern Analysis',
-    xaxis: { title: '2θ (degrees)' },
-    yaxis: { title: 'Intensity (a.u.)' },
-    legend: { 
-      orientation: "h" as const, 
-      x: 0.5, 
-      xanchor: "center" as const, 
-      y: 1.15, 
-      yanchor: "bottom" as const,
-      traceorder: "grouped" as const,
-      itemsizing: "constant" as const,
-      itemwidth: 30,
-      groupgap: 40,
-      tracegroupgap: 5
-    },
+    xaxis: { ...axis, title: { text: '2θ (degrees)' }, showgrid: false, showline: true, ticks: 'outside' as const, tickcolor: chart.muted },
+    yaxis: { ...axis, title: { text: 'Intensity (counts)' } },
+    legend: { orientation: 'h' as const, x: 0, y: 1.02, yanchor: 'bottom' as const, traceorder: 'grouped' as const, itemsizing: 'constant' as const, tracegroupgap: 5 },
     autosize: true,
-    margin: { t: 50, l: 50, r: 30, b: 50 },
-    plot_bgcolor: 'white',
-    paper_bgcolor: 'white',
-    font: { family: 'inherit', size: 14 },
+    margin: { t: 40, l: 72, r: 24, b: 56 },
+    plot_bgcolor: chart.surface,
+    paper_bgcolor: chart.surface,
+    font: { family: "'Geist Variable', Geist, sans-serif", size: 13, color: chart.ink },
+    hoverlabel: { bgcolor: chart.surface, bordercolor: chart.grid, font: { color: chart.ink } },
+    modebar: { bgcolor: 'rgba(0,0,0,0)', color: chart.muted, activecolor: chart.ink },
   };
 
-
   return (
-    <div className="w-full max-w-full h-[300px] sm:h-[400px] md:h-[500px] overflow-x-auto">
+    <div className="h-[340px] w-full overflow-hidden rounded-lg border bg-card [text-shadow:none] sm:h-[420px] md:h-[500px]">
       {/* Type assertion to bypass TS error for plotly prop */}
       {(
         <Plot

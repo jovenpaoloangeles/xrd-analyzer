@@ -17,7 +17,7 @@ export const GlobalNotification: React.FC = () => {
     <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2 w-full max-w-md px-2">
       <Alert
         variant={typeToVariant[notification.type]}
-        className="shadow-lg cursor-pointer"
+        className="cursor-pointer bg-card shadow-lg"
         onClick={clearNotification}
       >
         {notification.message}

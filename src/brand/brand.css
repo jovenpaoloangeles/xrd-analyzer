@@ -1,0 +1,93 @@
+/*
+ * The look of jovenpaoloangeles.github.io, shared by the XRD, Raman and UV–Vis analyzers.
+ * This file, SiteHeader, StippleBackground and useTheme are the same in all three.
+ */
+/* Served by the portfolio, which holds the font files. Without them, Geist takes over. */
+@font-face { font-family: 'Cabinet Grotesk'; src: url('https://jovenpaoloangeles.github.io/fonts/cabinet-grotesk-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Cabinet Grotesk'; src: url('https://jovenpaoloangeles.github.io/fonts/cabinet-grotesk-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --background: 0 0% 98%;
+  --foreground: 0 0% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 12%;
+  --primary: 0 0% 15%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 15%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 38%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 15%;
+  --destructive: 0 72% 42%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 89%;
+  /* Darker than the portfolio's, so that boxes to fill in can be seen. */
+  --input: 0 0% 56%;
+  --ring: 0 0% 12%;
+  --radius: 0.5rem;
+  /* The dot in the logo. */
+  --gold: 39 62% 45%;
+  --font-display: 'Cabinet Grotesk', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace;
+}
+.dark {
+  color-scheme: dark;
+  --background: 0 0% 12%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 16%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 12%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 12%;
+  --secondary: 0 0% 18%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 69%;
+  --accent: 0 0% 22%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 90% 72%;
+  --destructive-foreground: 0 0% 12%;
+  --border: 0 0% 24%;
+  --input: 0 0% 48%;
+  --ring: 0 0% 84%;
+  --gold: 41 62% 55%;
+}
+
+body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-sans); }
+
+.stipple { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; color: hsl(var(--foreground)); }
+
+/* Cards over the dotted hills are half solid, with a halo that keeps the text readable. */
+.glass {
+  background-color: hsl(var(--card) / 0.5);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  text-shadow: 0 0 1px hsl(var(--background)), 0 0 2px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 5px hsl(var(--background));
+}
+
+.site-header { position: relative; margin-bottom: 24px; }
+.site-bar { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid hsl(var(--border)); }
+.site-bar::-webkit-scrollbar { display: none; }
+.site-bar a { flex: none; display: flex; align-items: center; padding: 12px 14px; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; color: hsl(var(--muted-foreground)); text-decoration: none; }
+.site-bar a:hover { color: hsl(var(--foreground)); }
+.site-bar a[aria-current] { color: hsl(var(--primary)); box-shadow: inset 0 -2px hsl(var(--primary)); }
+.site-bar a.site-home { gap: 10px; margin-right: 12px; padding-left: 24px; font-family: var(--font-display); font-size: 17px; letter-spacing: -0.01em; color: hsl(var(--foreground)); }
+.site-home svg { width: 20px; height: 20px; }
+.site-bar button { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; margin-left: auto; position: sticky; right: 0; padding: 0; border: 0; border-radius: 0; background: none; color: hsl(var(--muted-foreground)); cursor: pointer; }
+.site-bar button:hover { color: hsl(var(--foreground)); background: none; }
+.site-bar :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -3px; }
+.site-title { padding: 24px; }
+.site-title h1 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); line-height: 1.05; letter-spacing: -0.025em; }
+.site-title p { margin: 10px 0 0; max-width: 62ch; font-size: 16px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+@media (max-width: 640px) {
+  .site-bar a.site-home { padding-left: 16px; margin-right: 0; }
+  .site-bar a { padding-inline: 12px; }
+  .site-home span, .site-bar .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-title { padding: 20px 16px; }
+}

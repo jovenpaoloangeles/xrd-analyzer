@@ -2,7 +2,6 @@ import React from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Upload } from 'lucide-react';
 import { Button } from './ui/button';
-import { Card } from './ui/card';
 
 interface FileUploadProps {
   onFileAccepted: (file: File) => void;
@@ -16,7 +15,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   onFileAccepted,
   accept = ['.csv', '.txt', '.dat'],
   label = 'Upload File',
-  description = 'CSV, TXT, or DAT files (drag and drop or click)',
+  description = 'CSV, TXT or DAT: angle first, then intensity',
   className = '',
 }) => {
   const {
@@ -36,11 +35,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   });
 
   return (
-    <Card
+    <div
       {...getRootProps({
         className:
-          'flex flex-col items-center justify-center border-dashed border-2 border-muted-foreground/30 p-6 rounded-lg cursor-pointer transition-colors hover:border-primary/60 bg-background ' +
-          (isDragActive ? 'bg-accent/30 border-primary/80 ' : '') +
+          'flex flex-col items-center justify-center rounded-lg border border-dashed border-input bg-card p-6 [text-shadow:none] hover:border-foreground ' +
+          (isDragActive ? 'border-foreground bg-accent ' : '') +
           className,
       })}
       tabIndex={0}
@@ -48,13 +47,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     >
       <input {...getInputProps()} />
       <div className="flex flex-col items-center text-muted-foreground mb-2">
-        <Upload size={40} className="mb-2" />
+        <Upload size={24} className="mb-3" aria-hidden="true" />
         <span className="font-semibold">{label}</span>
-        <span className="text-xs text-center">{description}</span>
+        <span className="text-center text-sm">{description}</span>
       </div>
-      <Button type="button" onClick={open} className="mt-2" variant="outline">
-        Select File
+      <Button type="button" onClick={open} className="mt-2">
+        Choose a file
       </Button>
-    </Card>
+    </div>
   );
 };

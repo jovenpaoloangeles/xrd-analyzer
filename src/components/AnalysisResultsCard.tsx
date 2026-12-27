@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
-import { Button } from './ui/button';
+import { CardHeader, CardTitle, CardContent } from './ui/card';
 import { DataSet, Peak } from '../types';
 import {
   DropdownMenu,
@@ -9,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator
 } from './ui/dropdown-menu';
-import { MoreVertical } from 'lucide-react';
+import { ChevronDown, MoreVertical } from 'lucide-react';
 
 interface AnalysisResultsCardProps {
   dataset: DataSet;
@@ -82,64 +81,64 @@ export const AnalysisResultsCard: React.FC<AnalysisResultsCardProps> = ({ datase
   const { peaks } = dataset;
 
   return (
-    <Card className="mb-2">
-      <CardHeader className="flex flex-row items-center justify-between py-3 px-4 cursor-pointer select-none" onClick={() => setOpen(o => !o)}>
+    <div className="border-t [h2+&]:border-t-0">
+      <CardHeader className="flex flex-row items-center justify-between px-0 py-4">
         <div>
-          <CardTitle className="text-base font-semibold">
-            {dataset.name} – Detected Peaks
+          <CardTitle className="font-display text-xl font-medium tracking-tight">
+            <button type="button" className="flex items-center gap-2 text-left" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+              {dataset.name}
+              <ChevronDown size={18} className={open ? 'rotate-180' : undefined} aria-hidden="true" />
+            </button>
           </CardTitle>
-          <div className="text-xs mt-1 text-muted-foreground">
-            {peaks.length} peaks detected; average FWHM = {getAvgFWHM(peaks)}°
+          <div className="mt-2 text-sm text-muted-foreground">
+            {peaks.length} {peaks.length === 1 ? 'peak' : 'peaks'}, average width (FWHM) {getAvgFWHM(peaks)}°
           </div>
-          <div className="flex gap-4 mt-1 text-xs">
+          <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
             <span>{(() => {
               const mainPeak = getMainPeak(peaks);
-              return mainPeak ? `Main Peak: ${mainPeak.angle.toFixed(2)}° (${mainPeak.intensity.toFixed(0)} counts)` : 'Main Peak: -';
+              return mainPeak ? `Tallest at ${mainPeak.angle.toFixed(2)}° (${mainPeak.intensity.toFixed(0)} counts)` : 'No tallest peak';
             })()}</span>
-            <span>Avg. Size: {getAvgCrystallite(peaks)} nm</span>
-            <span>Total: {peaks.length}</span>
+            <span>Average crystallite {getAvgCrystallite(peaks)} nm</span>
           </div>
         </div>
         <div className="flex flex-col gap-1 items-end">
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="ghost" className="h-8 w-8 p-0" onClick={e => e.stopPropagation()} aria-label="Open actions menu">
-                <MoreVertical className="w-5 h-5" />
-              </Button>
+            <DropdownMenuTrigger className="grid h-9 w-9 place-items-center rounded-md hover:bg-accent" aria-label={`Save the peaks of ${dataset.name}`}>
+              <MoreVertical className="w-5 h-5" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); exportPeaksAsJSON(dataset); }}>Export JSON</DropdownMenuItem>
-              <DropdownMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); exportPeaksAsTXT(dataset); }}>Download TXT</DropdownMenuItem>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => { exportPeaksAsJSON(dataset); }}>Save as JSON</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { exportPeaksAsTXT(dataset); }}>Save as text</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={(e: React.MouseEvent) => { e.stopPropagation(); copyPeaksToClipboard(dataset); }}>Copy to clipboard</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { copyPeaksToClipboard(dataset); }}>Copy to clipboard</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </CardHeader>
       {open && (
-        <CardContent className="pt-0 pb-4 px-4">
+        <CardContent className="px-0 pb-4 pt-0">
           {peaks.length === 0 ? (
-            <div className="text-xs text-muted-foreground">No peaks detected.</div>
+            <div className="text-sm text-muted-foreground">No peaks detected.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs font-mono border-spacing-0" style={{ lineHeight: '1.7', minWidth: 320 }}>
+              <table className="w-full min-w-80 text-[15px] tabular-nums">
                 <thead>
                   <tr>
-                    <th className="px-2 py-1 text-left">#</th>
-                    <th className="px-2 py-1 text-left">Angle (2θ)</th>
-                    <th className="px-2 py-1 text-left">Intensity</th>
-                    <th className="px-2 py-1 text-left">FWHM</th>
-                    <th className="px-2 py-1 text-left">Crystallite Size (nm)</th>
+                    <th className="border-b py-2 pr-4 text-left text-sm font-normal text-muted-foreground">#</th>
+                    <th className="border-b py-2 pr-4 text-left text-sm font-normal text-muted-foreground">Angle, 2θ (°)</th>
+                    <th className="border-b py-2 pr-4 text-left text-sm font-normal text-muted-foreground">Intensity</th>
+                    <th className="border-b py-2 pr-4 text-left text-sm font-normal text-muted-foreground">Width, FWHM (°)</th>
+                    <th className="border-b py-2 pr-4 text-left text-sm font-normal text-muted-foreground">Crystallite (nm)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {peaks.map((peak, idx) => (
-                    <tr key={idx} style={{ padding: '12px 0' }}>
-                      <td className="px-2 py-1">{idx + 1}</td>
-                      <td className="px-2 py-1">{peak.angle.toFixed(2)}</td>
-                      <td className="px-2 py-1">{peak.intensity.toFixed(0)}</td>
-                      <td className="px-2 py-1">{peak.width.toFixed(3)}</td>
-                      <td className="px-2 py-1">{peak.crystalliteSize ? peak.crystalliteSize.toFixed(1) : ''}</td>
+                    <tr key={idx}>
+                      <td className="border-b py-2 pr-4">{idx + 1}</td>
+                      <td className="border-b py-2 pr-4">{peak.angle.toFixed(2)}</td>
+                      <td className="border-b py-2 pr-4">{peak.intensity.toFixed(0)}</td>
+                      <td className="border-b py-2 pr-4">{peak.width.toFixed(3)}</td>
+                      <td className="border-b py-2 pr-4">{peak.crystalliteSize ? peak.crystalliteSize.toFixed(1) : ''}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -148,6 +147,6 @@ export const AnalysisResultsCard: React.FC<AnalysisResultsCardProps> = ({ datase
           )}
         </CardContent>
       )}
-    </Card>
+    </div>
   );
 };

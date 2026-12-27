@@ -2,9 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>XRD Analyzer</title>
+    <meta name="description" content="Plot X-ray diffraction data, find its peaks, compare it with a reference pattern, and refine a structure in your browser." />
+    <link rel="canonical" href="https://jovenpaoloangeles.github.io/xrd-analyzer/" />
+    <meta name="theme-color" content="#161616" />
+    <script>
+      // Before the first paint, so that a dark page never flashes white.
+      try {
+        const kept = localStorage.getItem('theme');
+        document.documentElement.classList.toggle('dark', kept ? kept === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
