@@ -72,12 +72,12 @@ export const XRDChartPlotly: React.FC<XRDChartPlotlyProps> = ({ datasets, peakMa
   });
 
   // Add Rietveld Refinement results
-  if (params.rietveld.enabled && params.rietveld.refinedIntensity) {
-    const sample = datasets.find(d => d.type === 'sample' && d.visible);
+  if (params.rietveld.enabled && params.rietveld.result) {
+    const sample = datasets.find(d => d.id === params.rietveld.resultFor && d.visible);
     if (sample) {
       const x = sample.data.map(d => d.angle);
       const obs = sample.data.map(d => d.backgroundSubtracted ?? d.intensity);
-      const calc = params.rietveld.refinedIntensity;
+      const calc = params.rietveld.result.calculatedIntensity;
       const diff = obs.map((o, i) => o - calc[i]);
       
       // Calculate a negative offset for the difference plot so it doesn't overlap

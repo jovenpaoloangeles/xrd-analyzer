@@ -19,15 +19,23 @@ function getMainPeak(peaks: Peak[]): Peak | undefined {
   return peaks.reduce((max, p) => p.intensity > max.intensity ? p : max, peaks[0]);
 }
 
-function getAvgFWHM(peaks: Peak[]): string {
-  if (!peaks.length) return '-';
-  return (peaks.reduce((a, b) => a + b.width, 0) / peaks.length).toFixed(3);
+function average(values: (number | undefined)[], digits: number): string {
+  const known = values.filter((v): v is number => v !== undefined);
+  return known.length ? (known.reduce((a, b) => a + b, 0) / known.length).toFixed(digits) : '–';
 }
 
-function getAvgCrystallite(peaks: Peak[]): string {
-  const sizes = peaks.map(p => p.crystalliteSize).filter(x => !!x) as number[];
-  if (!sizes.length) return '-';
-  return (sizes.reduce((a, b) => a + b, 0) / sizes.length).toFixed(1);
+/** Beyond this the peak is so close to the instrument's own width that the number means little. */
+const LARGEST = 200;
+
+function sizeText(size: number | undefined): string {
+  if (size === undefined) return '–';
+  return size > LARGEST ? `over ${LARGEST}` : size.toFixed(1);
+}
+
+/** 0.213 ± 0.004, or a dash when it could not be measured. */
+function withError(value: number | undefined, error: number | undefined, digits: number): string {
+  if (value === undefined) return '–';
+  return error !== undefined && Number.isFinite(error) ? `${value.toFixed(digits)} ± ${Math.max(error, 10 ** -digits).toFixed(digits)}` : value.toFixed(digits);
 }
 
 function exportPeaksAsJSON(dataset: DataSet) {
@@ -45,7 +53,7 @@ function exportPeaksAsJSON(dataset: DataSet) {
 function exportPeaksAsTXT(dataset: DataSet) {
   let txt = 'Peak\tAngle (2θ)\tIntensity\tFWHM\tCrystallite Size (nm)\n';
   txt += dataset.peaks.map((p, idx) =>
-    `${idx + 1}\t${p.angle.toFixed(2)}\t${p.intensity.toFixed(0)}\t${p.width.toFixed(3)}\t${p.crystalliteSize ? p.crystalliteSize.toFixed(1) : ''}`
+    `${idx + 1}\t${p.angle.toFixed(2)}\t${p.intensity.toFixed(0)}\t${p.width?.toFixed(3) ?? ''}\t${p.crystalliteSize === undefined ? '' : sizeText(p.crystalliteSize)}`
   ).join('\n');
   const blob = new Blob([txt], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
@@ -61,7 +69,7 @@ function exportPeaksAsTXT(dataset: DataSet) {
 function copyPeaksToClipboard(dataset: DataSet) {
   let txt = 'Peak\tAngle (2θ)\tIntensity\tFWHM\tCrystallite Size (nm)\n';
   txt += dataset.peaks.map((p, idx) =>
-    `${idx + 1}\t${p.angle.toFixed(2)}\t${p.intensity.toFixed(0)}\t${p.width.toFixed(3)}\t${p.crystalliteSize ? p.crystalliteSize.toFixed(1) : ''}`
+    `${idx + 1}\t${p.angle.toFixed(2)}\t${p.intensity.toFixed(0)}\t${p.width?.toFixed(3) ?? ''}\t${p.crystalliteSize === undefined ? '' : sizeText(p.crystalliteSize)}`
   ).join('\n');
   if (navigator.clipboard) {
     navigator.clipboard.writeText(txt);
@@ -91,14 +99,14 @@ export const AnalysisResultsCard: React.FC<AnalysisResultsCardProps> = ({ datase
             </button>
           </CardTitle>
           <div className="mt-2 text-sm text-muted-foreground">
-            {peaks.length} {peaks.length === 1 ? 'peak' : 'peaks'}, average width (FWHM) {getAvgFWHM(peaks)}°
+            {peaks.length} {peaks.length === 1 ? 'peak' : 'peaks'}, average width (FWHM) {average(peaks.map(p => p.width), 3)}°
           </div>
           <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
             <span>{(() => {
               const mainPeak = getMainPeak(peaks);
               return mainPeak ? `Tallest at ${mainPeak.angle.toFixed(2)}° (${mainPeak.intensity.toFixed(0)} counts)` : 'No tallest peak';
             })()}</span>
-            <span>Average crystallite {getAvgCrystallite(peaks)} nm</span>
+            <span>Average crystallite {average(peaks.map(p => (p.crystalliteSize !== undefined && p.crystalliteSize <= LARGEST ? p.crystalliteSize : undefined)), 1)} nm</span>
           </div>
         </div>
         <div className="flex flex-col gap-1 items-end">
@@ -135,14 +143,17 @@ export const AnalysisResultsCard: React.FC<AnalysisResultsCardProps> = ({ datase
                   {peaks.map((peak, idx) => (
                     <tr key={idx}>
                       <td className="border-b py-2 pr-4">{idx + 1}</td>
-                      <td className="border-b py-2 pr-4">{peak.angle.toFixed(2)}</td>
+                      <td className="border-b py-2 pr-4">{withError(peak.angle, peak.angleError, 3)}</td>
                       <td className="border-b py-2 pr-4">{peak.intensity.toFixed(0)}</td>
-                      <td className="border-b py-2 pr-4">{peak.width.toFixed(3)}</td>
-                      <td className="border-b py-2 pr-4">{peak.crystalliteSize ? peak.crystalliteSize.toFixed(1) : ''}</td>
+                      <td className="border-b py-2 pr-4">{withError(peak.width, peak.widthError, 3)}</td>
+                      <td className="border-b py-2 pr-4">{sizeText(peak.crystalliteSize)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              <p className="mt-3 max-w-[72ch] text-sm text-muted-foreground">
+                Widths come from fitting every peak of the measured pattern. The ± is one standard error from that fit. A dash means that the width could not be measured, or that the peak is no wider than your instrument makes any peak, so the crystals are too large for this method.
+              </p>
             </div>
           )}
         </CardContent>

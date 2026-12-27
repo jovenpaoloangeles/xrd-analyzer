@@ -15,6 +15,8 @@ import { GlobalNotification } from './components/GlobalNotification';
 import About from './components/About';
 import { XRDData, ProcessedData, DataSet, ProcessingParams } from './types';
 import { subtractBackground, smoothData, findPeaks } from './utils/dataProcessing';
+import type { RefinementInput } from './utils/rietveld';
+import type { RefinementReply } from './workers/refinement.worker';
 import { matchPeaks, PeakMatch } from './utils/peakMatching';
 import { HashRouter, NavLink, Routes, Route } from 'react-router-dom';
 import { SiteHeader } from './brand/SiteHeader';
@@ -25,7 +27,7 @@ import { colorName, resolveColor } from './chartTheme';
 
 const defaultProcessingParams: ProcessingParams = {
   smoothing: { enabled: false, windowSize: 5, polynomialOrder: 2 },
-  background: { enabled: false, method: 'sliding', windowSize: 20, iterations: 3 },
+  background: { enabled: false, method: 'sliding', windowSize: 5, iterations: 3 },
   peaks: {
     minHeight: 0.1,
     minDistance: 0.5,
@@ -35,6 +37,7 @@ const defaultProcessingParams: ProcessingParams = {
     useMinHeight: false,
     useMinDistance: false,
     useMinProminence: false,
+    kAlpha2: false,
   },
   comparison: {
     mode: 'overlay',
@@ -82,64 +85,51 @@ function App() {
   );
 
   const handleParamsChange = useCallback((newParams: ProcessingParams) => {
-    setProcessingParams(newParams);
-    setLoading(true);
-    setDatasets(prev => prev.map(dataset => {
-      const processedData = processData(dataset.data);
-      const detectedPeaks = findPeaks(processedData, newParams);
-      return { ...dataset, data: processedData, peaks: detectedPeaks };
-    }));
-    setTimeout(() => setLoading(false), 300); // Give spinner a chance to show
-  }, [processData]);
+    setProcessingParams(prev => {
+      // A refinement belongs to the pattern it was run on, processed the way it was then.
+      const changed = newParams.smoothing !== prev.smoothing || newParams.background !== prev.background || newParams.peaks !== prev.peaks;
+      return changed ? { ...newParams, rietveld: { ...newParams.rietveld, enabled: false, result: undefined, problem: undefined } } : newParams;
+    });
+  }, []);
+
+  const sample = datasets.find(d => d.type === 'sample' && d.visible);
 
   const runRefinement = useCallback(() => {
-    const sample = datasets.find(d => d.type === 'sample' && d.visible);
-    if (!sample || !processingParams.rietveld.structure) return;
+    const structure = processingParams.rietveld.structure;
+    if (!sample || !structure) return;
 
     setLoading(true);
-    const worker = new Worker(new URL('./workers/refinement.worker.ts', import.meta.url), { type: 'module' });
-    
-    worker.postMessage({
-      experimentalData: sample.data,
-      structure: processingParams.rietveld.structure,
+    const points = [...sample.data].sort((a, b) => a.angle - b.angle);
+    const input: RefinementInput = {
+      angles: points.map(d => d.angle),
+      observed: points.map(d => d.backgroundSubtracted ?? d.intensity),
+      counts: points.map(d => d.intensity),
+      structure,
       wavelength: processingParams.peaks.wavelength,
-      paramsToRefine: ['a', 'scale']
-    });
-
-    worker.onmessage = (e) => {
-      const { calculatedIntensity, refinedStructure, rwp } = e.data;
-      setProcessingParams(prev => ({
-        ...prev,
-        rietveld: {
-          ...prev.rietveld,
-          refinedIntensity: calculatedIntensity,
-          rwp,
-          structure: refinedStructure,
-          enabled: true
-        }
-      }));
+      kAlpha2: Boolean(processingParams.peaks.kAlpha2),
+    };
+    const worker = new Worker(new URL('./workers/refinement.worker.ts', import.meta.url), { type: 'module' });
+    const finish = (change: Partial<ProcessingParams['rietveld']>) => {
+      // Ignore the answer if the settings or the structure changed while it ran.
+      setProcessingParams(prev => (prev.rietveld.structure === structure && prev.peaks === processingParams.peaks && prev.background === processingParams.background && prev.smoothing === processingParams.smoothing ? { ...prev, rietveld: { ...prev.rietveld, result: undefined, problem: undefined, ...change } } : prev));
       setLoading(false);
       worker.terminate();
     };
+    worker.onmessage = (e: MessageEvent<RefinementReply>) =>
+      finish(e.data.ok ? { result: e.data.result, resultFor: sample.id, enabled: true } : { problem: e.data.problem, enabled: false });
+    worker.onerror = () => finish({ problem: 'The refinement could not start in this browser.', enabled: false });
+    worker.postMessage(input);
+  }, [sample, processingParams]);
 
-    worker.onerror = (err) => {
-      console.error("Worker error", err);
-      setLoading(false);
-      worker.terminate();
-    };
-  }, [datasets, processingParams]);
-
-  // Extra safety: always reprocess datasets when processingParams changes
+  // Work the patterns out again when a setting that touches them changes.
+  const { smoothing, background, peaks } = processingParams;
   React.useEffect(() => {
-    setLoading(true);
     setDatasets(prev => prev.map(dataset => {
       const processedData = processData(dataset.data);
-      const detectedPeaks = findPeaks(processedData, processingParams);
-      return { ...dataset, data: processedData, peaks: detectedPeaks };
+      return { ...dataset, data: processedData, peaks: findPeaks(processedData, { smoothing, background, peaks } as ProcessingParams) };
     }));
-    setTimeout(() => setLoading(false), 300);
-    // eslint-disable-next-line
-  }, [processingParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [smoothing, background, peaks]);
 
   // Compute matches whenever visible datasets change
   React.useEffect(() => {
@@ -261,6 +251,7 @@ function App() {
                     params={processingParams}
                     onParamsChange={handleParamsChange}
                     onRunRefinement={runRefinement}
+                    hasSample={sample !== undefined}
                   />
                 </aside>
               </main>

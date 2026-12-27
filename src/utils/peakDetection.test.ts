@@ -16,6 +16,8 @@ describe('findPeaks', () => {
       useMinDistance: true,
       useMinProminence: true,
     },
+    comparison: { mode: 'overlay', offset: 50 },
+    rietveld: { enabled: false },
   };
 
   it('should find a single clear peak', () => {

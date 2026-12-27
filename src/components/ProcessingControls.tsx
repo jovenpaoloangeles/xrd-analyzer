@@ -111,34 +111,34 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="flex items-center gap-1 text-sm">
-  Window size
+  Window (°)
   <Tooltip>
     <TooltipTrigger asChild>
       <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
-    <TooltipContent>Number of points used for smoothing window.</TooltipContent>
+    <TooltipContent>In degrees. Use at least five times the width of your peaks, or it takes part of them away.</TooltipContent>
   </Tooltip>
 </label>
                       <input
                         type="number"
                         value={params.background.windowSize}
-                        onChange={(e) => handleChange('background', 'windowSize', parseInt(e.target.value))}
+                        onChange={(e) => handleChange('background', 'windowSize', parseFloat(e.target.value))}
                         className="field"
                       />
                     </div>
                     {params.background.method === 'rollingBall' && (
                       <div>
                         <label className="flex items-center gap-1 text-sm">
-  Iterations
+  Smoothing
   <Tooltip>
     <TooltipTrigger asChild>
       <span tabIndex={0} className="cursor-pointer text-muted-foreground hover:text-foreground">
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
-    <TooltipContent>Number of times the rolling ball algorithm is applied.</TooltipContent>
+    <TooltipContent>How many times the background curve is smoothed.</TooltipContent>
   </Tooltip>
 </label>
                         <input
@@ -312,6 +312,11 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
             </button>
             {showAdvanced && (
               <div className="mt-4 space-y-4">
+                <label className="flex min-h-8 cursor-pointer items-center text-[15px]">
+                  <input type="checkbox" checked={Boolean(params.peaks.kAlpha2)} onChange={(e) => handleChange('peaks', 'kAlpha2', e.target.checked)} className="tick mr-2.5" />
+                  The beam has Kα2
+                </label>
+                <p className="text-sm text-muted-foreground">Most lab instruments have it, unless a monochromator takes it out. Without this, peaks at high angles look too wide.</p>
                 <div>
                   <label className="flex items-center gap-1 text-sm">
   Instrument broadening (°)
@@ -321,7 +326,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
-    <TooltipContent>Instrumental peak broadening value in degrees 2θ.</TooltipContent>
+    <TooltipContent>The width of a peak from large, perfect crystals on your instrument, in degrees 2θ. Measure it with a standard such as LaB₆ or silicon. It is taken off before crystallite sizes are worked out.</TooltipContent>
   </Tooltip>
 </label>
                   <input
@@ -340,7 +345,7 @@ export const ProcessingControls: React.FC<ProcessingControlsProps> = ({
         <HelpCircle size={16} />
       </span>
     </TooltipTrigger>
-    <TooltipContent>X-ray wavelength used for conversion and analysis.</TooltipContent>
+    <TooltipContent>Kα1 of your X-ray tube. Copper is 1.5406.</TooltipContent>
   </Tooltip>
 </label>
                   <input

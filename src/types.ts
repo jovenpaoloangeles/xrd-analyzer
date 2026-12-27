@@ -1,3 +1,5 @@
+import type { RefinementResult } from './utils/rietveld';
+
 export interface XRDData {
   angle: number;
   intensity: number;
@@ -11,8 +13,13 @@ export interface ProcessedData extends XRDData {
 export interface Peak {
   angle: number;
   intensity: number;
-  width: number;
+  /** One standard error of the angle, from the fit. */
+  angleError?: number;
+  /** FWHM in degrees. Missing when the peak could not be fitted. */
+  width?: number;
+  widthError?: number;
   area?: number;
+  /** nm. Missing when the peak is no wider than the instrument makes it. */
   crystalliteSize?: number;
   fit?: {
     type: 'gaussian' | 'lorentzian' | 'pseudoVoigt';
@@ -43,6 +50,8 @@ export interface CrystalStructure {
   beta: number;
   gamma: number;
   spaceGroup?: string;
+  /** Symmetry operations such as "-x,y+1/2,z", when the file lists them. */
+  symmetry?: string[];
   atoms: AtomSite[];
 }
 
@@ -77,16 +86,21 @@ export interface ProcessingParams {
     useMinHeight: boolean;
     useMinDistance: boolean;
     useMinProminence: boolean;
+    /** The beam holds Kα2 as well as Kα1. */
+    kAlpha2?: boolean;
   };
   comparison: {
-    mode: 'overlay';
+    mode: 'overlay' | 'waterfall';
     offset: number;
   };
   rietveld: {
     enabled: boolean;
     cifContent?: string;
-    refinedIntensity?: number[];
-    rwp?: number;
+    result?: RefinementResult;
+    /** The id of the pattern that was refined. */
+    resultFor?: string;
+    /** Why the last refinement or file did not work. */
+    problem?: string;
     structure?: CrystalStructure;
   };
 }

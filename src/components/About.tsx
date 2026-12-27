@@ -23,6 +23,15 @@ const About: React.FC = () => (
       ))}
     </ol>
     <div className="mt-10 border-t pt-6">
+      <h2 className="font-display text-2xl font-medium tracking-tight">How it calculates</h2>
+      <div className="mt-4 grid max-w-3xl gap-4 leading-relaxed text-muted-foreground">
+        <p><b className="font-medium text-foreground">Peaks</b> must stand six times above the noise. All of them are fitted together with pseudo-Voigt shapes over a smooth background, always on the data as measured, because smoothing widens peaks.</p>
+        <p><b className="font-medium text-foreground">Crystallite size</b> follows Scherrer, D = 0.9 λ ÷ (β cos θ), after taking off the width of your instrument, which you set under Instrument. The default of 0.1° is only a guess. The method works up to about 100 nm. Strain also widens peaks, and is counted as small size here.</p>
+        <p><b className="font-medium text-foreground">Rietveld refinement</b> fits one phase: its cell, scale, zero shift, peak width and shape, overall vibration, and background. Atom positions stay as in the CIF file, which should list its symmetry operations. It does not correct for preferred orientation or absorption, or refine several phases. For published work, use a full package such as GSAS-II or FullProf.</p>
+        <p>Scattering factors are from Waasmaier and Kirfel, <i>Acta Crystallographica</i> A51, 416 (1995). Line positions and intensities were checked against pymatgen.</p>
+      </div>
+    </div>
+    <div className="mt-10 border-t pt-6">
       <h2 className="label">Questions and bugs</h2>
       <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
         <a className="underline underline-offset-4" href="https://github.com/jovenpaoloangeles/xrd-analyzer/" target="_blank" rel="noopener noreferrer">Code on GitHub</a>

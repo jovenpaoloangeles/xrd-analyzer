@@ -87,7 +87,7 @@ export const XRDChart: React.FC<XRDChartProps> = ({ datasets }) => {
                 return [
                   `Position: ${peak.angle.toFixed(2)}°`,
                   `Intensity: ${peak.intensity.toFixed(0)}`,
-                  `FWHM: ${peak.width.toFixed(3)}°`,
+                  `FWHM: ${peak.width?.toFixed(3)}°`,
                   peak.crystalliteSize ? `Crystallite Size: ${peak.crystalliteSize.toFixed(1)} nm` : '',
                 ];
               }
